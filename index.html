@@ -3823,7 +3823,8 @@ const strokes=(g,n,color,len,w)=>{g.strokeStyle=color;g.lineWidth=w;for(let i=0;
 const fade=(g,stops)=>{const l=g.createLinearGradient(0,0,0,512);stops.forEach(s=>l.addColorStop(...s));g.fillStyle=l;g.fillRect(0,0,1024,512)};
 const blot=(g,n,rgb,r)=>{for(let i=0;i<n;i++){const x=rnd(0,1024),y=rnd(0,512),q=rnd(r*.5,r),l=g.createRadialGradient(x,y,0,x,y,q);l.addColorStop(0,'rgba('+rgb+',.75)');l.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=l;g.fillRect(x-q,y-q,q*2,q*2)}};
 
-const ball=fn=>{const g=new THREE.SphereGeometry(1,60,42),p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
+let SEG=[60,42];
+const ball=fn=>{const g=new THREE.SphereGeometry(1,...SEG),p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 const round=(sx,sy,dent)=>()=>ball(v=>{const k=1-dent*Math.pow(Math.abs(v.y),8);v.multiplyScalar(k);v.x*=sx;v.z*=sx;v.y*=sy});
 
 // 果肉纹理
@@ -3836,7 +3837,12 @@ const INSIDE={
  apple:g=>{blot(g,60,'255,253,236',90);blot(g,30,'246,224,160',70);dots(g,1800,'#fffdf488',1,3.5)},
  kiwi:g=>{fibres(g,'#e9f7b888',900);const l=g.createLinearGradient(0,0,0,512);l.addColorStop(0,'#fffbe6');l.addColorStop(.2,'#f4f6c8cc');l.addColorStop(.34,'#ffffff00');g.fillStyle=l;g.fillRect(0,0,1024,512);seed(g,170,'#2a2118',4.5,8,100,185);seed(g,110,'#2a2118',4,7,330,400)},
  mango:g=>{blot(g,60,'255,214,80',100);blot(g,40,'255,165,25',90);dots(g,1500,'#ffe9a044',1,4);fibres(g,'#ffe9a022',160)},
- melon:g=>{grain(g,'#ff9a9288','#c81f3055');fibres(g,'#ffc9c066',350);seed(g,85,'#241414',8,13,60,450)},
+ melon:g=>{blot(g,90,'214,28,52',70);blot(g,40,'255,110,110',60);dots(g,5200,'#ff8c8c55',1,3.2);dots(g,900,'#ffd9d566',.6,1.6);dots(g,1500,'#b80f2e44',1,2.6);
+  for(let i=0;i<6;i++){const x=i*1024/6+60;for(let w=0;w<3;w++)line(g,[[x+rnd(-8,8),0],[x+rnd(-26,26),140],[x+rnd(-26,26),330],[x+rnd(-8,8),512]],w?'#ffc4c455':'#ffd8d488',w?3:8);
+   for(const side of [-30,30])for(let y=130+rnd(0,20);y<400;y+=rnd(44,70)){const px=x+side+rnd(-10,10),a=rnd(-.35,.35);g.save();g.translate(px,y);g.rotate(a);
+    g.fillStyle='#ffb0ae99';g.beginPath();g.ellipse(0,1,9,13,0,0,TAU);g.fill();
+    g.fillStyle='#2b0f10';g.beginPath();g.moveTo(0,-11);g.bezierCurveTo(7,-4,7,8,0,9);g.bezierCurveTo(-7,8,-7,-4,0,-11);g.fill();
+    g.fillStyle='#ffffff55';g.beginPath();g.ellipse(-2,1,1.3,3,0,0,TAU);g.fill();g.restore()}}},
  orange:g=>citrus(g,'#fff1d2dd'),
  pomelo:g=>citrus(g,'#fffaf0'),
  pear:g=>{blot(g,60,'255,255,246',80);dots(g,2400,'#e6deb055',1,3)},
@@ -3849,8 +3855,8 @@ const INSIDE={
 const SIZE={melon:1.35,pomelo:1.18,mango:.98,pear:.9,apple:.84,peach:.82,orange:.78,kiwi:.76,berry:.84,rasp:.7,blue:.68};
 const heart=()=>ball(v=>{const t=v.y,k=t<0?Math.pow(Math.max(.03,1+t*.8),.72):1+.06*t;v.x*=k*1.08;v.z*=k*.96;v.y*=t>0?.86:1.34;v.y-=.14*Math.pow(Math.max(0,t),10)});
 // 草莓：宽肩、顶部微凹、向下收成圆尖（按参考图的轮廓）
-const berryLine=new THREE.SplineCurve([[0,.76],[.3,.86],[.66,.92],[.93,.82],[1.07,.57],[1.06,.28],[.95,-.08],[.76,-.44],[.53,-.74],[.32,-.94],[.15,-1.04],[0,-1.08]].map(p=>new THREE.Vector2(...p)));
-const strawberry=()=>ball(v=>{const phi=Math.acos(Math.max(-1,Math.min(1,v.y)))/Math.PI,a=Math.atan2(v.z,v.x),q=berryLine.getPoint(phi);v.set(Math.cos(a)*q.x,q.y,Math.sin(a)*q.x*.9)});
+const berryLine=new THREE.SplineCurve([[0,.84],[.26,.96],[.58,1.0],[.85,.88],[.99,.62],[1.0,.32],[.91,-.05],[.74,-.43],[.53,-.8],[.31,-1.1],[.13,-1.27],[0,-1.31]].map(p=>new THREE.Vector2(...p)));
+const strawberry=()=>ball(v=>{const phi=Math.acos(Math.max(-1,Math.min(1,v.y)))/Math.PI,a=Math.atan2(v.z,v.x),q=berryLine.getPoint(phi),w=1+.035*Math.sin(a*2+1)*q.x;v.set(Math.cos(a)*q.x*w+.05*Math.pow(Math.max(0,-q.y),2),q.y+.035*Math.cos(a)*q.x,Math.sin(a)*q.x*.9*w)});
 const catalog=[
  {id:'apple',name:'苹果',bg:'#fdf1ef',juice:0xf9e29a,flesh:'#fdf3cd',rim:0xfdf1c8,shape:round(1,.94,.24),stem:1,leaf:1,
   skin:()=>tex('#ee6a63',g=>{blot(g,45,'255,214,130',100);blot(g,25,'222,55,70',85);strokes(g,800,'#ffb3a066',60,2);dots(g,600,'#fff2cccc',.7,2)})},
@@ -3894,45 +3900,66 @@ function leafGeo(){const g=new THREE.PlaneGeometry(1,.5,24,10),p=g.attributes.po
 function leafTex(){return tex('#4f9c34',g=>{blot(g,30,'140,200,70',110);line(g,[[0,256],[1024,256]],'#cbe88c',9);for(let x=90;x<900;x+=105){line(g,[[x,256],[x+120,120],[x+200,30]],'#bfe07e99',4);line(g,[[x,256],[x+120,392],[x+200,482]],'#bfe07e99',4)}})}
 
 // ---- 手指按压：指印 + 整颗果子变形（压扁、侧面鼓出、松手后留凹痕）----
-const press={uDents:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,0,0))},uC:{value:V(0,0,0)},uDir:{value:V(0,0,1)},uPush:{value:0},uShape:{value:Array.from({length:8},()=>new THREE.Vector2(.17,.4))}};
+const press={uDents:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,0,0))},uC:{value:V(0,0,0)},uDir:{value:V(0,0,1)},uPush:{value:0},uGrab:{value:V(0,0,0)},uPull:{value:V(0,0,0)},uReach:{value:.5},uShape:{value:Array.from({length:8},()=>new THREE.Vector2(.17,.4))}};
 const marks=[];   // 按过的地方（世界坐标 + 深度）
 function dentable(m,strength=1){
  m.customProgramCacheKey=()=>"dent-"+strength;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,press);
-  sh.vertexShader=`uniform vec4 uDents[8];uniform vec3 uC,uDir;uniform float uPush;uniform vec2 uShape[8];varying float vDent;
+  sh.vertexShader=`uniform vec4 uDents[8];uniform vec3 uC,uDir;uniform float uPush,uReach;uniform vec3 uGrab,uPull;uniform vec2 uShape[8];varying float vDent;
   vec3 squash(vec3 p,out float shade){ shade=0.; vec3 q0=p;
-   for(int i=0;i<8;i++){ float dp=uDents[i].w; if(dp<.001) continue; vec3 c=uDents[i].xyz;
-    float rad=uShape[i].x,an=uShape[i].y; vec2 o=q0.xy-c.xy;
-    if(dot(o,o)>rad*rad*9. || abs(q0.z-c.z)>4.*rad)continue;
-    o=mat2(cos(an),sin(an),-sin(an),cos(an))*o;  // 每次手指角度不同
-    vec2 e=vec2(o.x/rad,o.y/(rad*1.4));
-    float r=length(e)*(1.+.13*sin(atan(e.y,e.x+.0001)*3.+float(i)*2.1));  // 边缘不规则
-    float near=1.-smoothstep(rad*2.,rad*4.,abs(q0.z-c.z));
-    float pit=(1.-smoothstep(.3,1.15,r))*near, lip=exp(-12.755*(r-1.3)*(r-1.3))*near;
-    float fold=sin(atan(e.y,e.x+.0001)*7.+float(i)*1.7)*exp(-6.25*(r-1.25)*(r-1.25))*near;  // 指印周围的褶皱
-    float pulp=.1*sin(q0.x*31.)*sin(q0.y*27.);                  // 果肉被压烂的颗粒
-    p-=normalize(c-uC)*dp*(${1.25*strength}*pit*(1.+pulp)-.4*lip+.16*fold);
-    shade=max(shade,pit*min(1.,dp*5.)); }
-   vec3 q=p-uC; float a=dot(q,uDir); vec3 side=q-uDir*a;
+   vec3 sum=vec3(0.);
+    for(int i=0;i<8;i++){ float dp=uDents[i].w; if(dp<.001) continue; vec3 c=uDents[i].xyz;
+     float rad=uShape[i].x*1.25,an=uShape[i].y; vec2 o=mat2(cos(an),sin(an),-sin(an),cos(an))*(q0.xy-c.xy);
+     float r=length(vec3(o.x/rad,o.y/(rad*1.35),(q0.z-c.z)/(rad*1.7)));   // 用立体距离，侧面也不会断开
+     float pit=exp(-1.6*r*r), lip=exp(-3.*(r-1.35)*(r-1.35));
+     sum+=normalize(c-uC)*min(dp,rad*.55)*(${strength.toFixed(2)}*pit-.12*lip);
+     shade=max(shade,pit*min(1.,dp*5.)); }
+    float len=length(sum); if(len>.0001) p-=sum*(.13*tanh(len/.13)/len);
+   vec3 g0=q0-uGrab; float gr=length(g0.xy)/uReach;
+    float hold=exp(-gr*gr*1.5)*(1.-smoothstep(uReach,uReach*2.4,abs(g0.z)));
+    p+=uPull*hold; p.z+=length(uPull.xy)*.25*hold;               // 被手指扯出来，朝外揪起
+    
+    vec3 q=p-uC; float a=dot(q,uDir); vec3 side=q-uDir*a;
    if(a>0.) a*=1.-.2*uPush*smoothstep(0.,.7,a);                 // 受压面变平
    return uC+uDir*a+side*vec3(1.+.08*uPush,1.-.04*uPush,1.+.08*uPush);                        // 两侧鼓出
   }
 `+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    float sd,tmp; vec3 p0=mvPosition.xyz; vec3 p1=squash(p0,sd); vDent=sd;
-   // Keep the original continuous skin normals as the surface flexes.
+   ${strength>1?`#ifndef FLAT_SHADED
+    vec3 n0=normalize(vNormal); vec3 t1=normalize(cross(n0,abs(n0.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))); vec3 t2=cross(n0,t1);
+    vNormal=normalize(mix(n0,normalize(cross(squash(p0+t1*.02,tmp)-p1,squash(p0+t2*.02,tmp)-p1)),.85));
+    #endif`:''}
    mvPosition.xyz=p1; gl_Position=projectionMatrix*mvPosition;`);
   sh.fragmentShader='varying float vDent;\n'+sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
-   gl_FragColor.rgb*=1.-.065*vDent;`);
+   gl_FragColor.rgb*=1.-${strength>1?'.14':'.065'}*vDent;`);
  };return m;
 }
+// 外壳掉得差不多后，算作按在内瓤上
+const soft=()=>hits>=6;
+const grab={at:V(),pull:V(),vel:V(),from:null};
 function updatePress(){
  const k=SIZE[F.id],u=press.uDents.value;
  press.uC.value.set(0,FY+k*.95,0).applyMatrix4(cam.matrixWorldInverse);
  for(let i=0;i<8;i++){const m=marks[i];if(!m||burst){u[i].set(0,0,0,0);continue}
-  if(held&&i===0)m.to=Math.min(m.max,m.to+.0012);   // 按得越久陷得越深
-  m.d+=(m.to-m.d)*(m.to>m.d?.2:.12);press.uShape.value[i].set(m.r,m.a);const p=target.copy(m.at).applyMatrix4(cam.matrixWorldInverse);u[i].set(p.x,p.y,p.z,m.d)}
+  if(held&&i===0)m.to=Math.min(m.max*(soft()?1.05:1),m.to+(soft()?.0016:.0012));   // 按得越久陷得越深
+  m.d+=(m.to-m.d)*(m.to>m.d?.14:.035);press.uShape.value[i].set(m.r,m.a);const p=target.copy(m.at).applyMatrix4(cam.matrixWorldInverse);u[i].set(p.x,p.y,p.z,m.d)}
+ updatePull();
  const want=held&&!burst?1:0;press.uPush.value+=(want-press.uPush.value)*(want?.16:.1);
  if(held)press.uDir.value.lerp(target.copy(held).applyMatrix4(cam.matrixWorldInverse).sub(press.uC.value).normalize(),.3).normalize();
+}
+
+// 拖动时把果肉扯起来，松手后带点粘性地缩回去
+function updatePull(){
+ const k=SIZE[F.id],to=target.set(0,0,0);
+ if(held&&grab.from&&!burst){
+  to.copy(held).sub(grab.from);const max=k*(soft()?.32:.12);
+  to.multiplyScalar((soft()?.65:.3));if(to.length()>max)to.setLength(max);
+  grab.pull.lerp(to,.22);grab.vel.set(0,0,0);
+ }else{grab.vel.addScaledVector(grab.pull,-.035).multiplyScalar(.82);grab.pull.add(grab.vel)}
+ if(burst)grab.pull.set(0,0,0);
+ press.uGrab.value.copy(grab.at).applyMatrix4(cam.matrixWorldInverse);
+ press.uPull.value.copy(grab.pull).transformDirection(cam.matrixWorldInverse).multiplyScalar(grab.pull.length());
+ press.uReach.value=k*.65;
 }
 
 // ---- 生成水果：果肉 + 有厚度的碎壳 ----
@@ -3943,7 +3970,10 @@ function put(geo,mat,parent=world){const m=new THREE.Mesh(geo,mat);m.castShadow=
 function shell(src,pos,count){
  const inner=src.clone(),ip=inner.attributes.position,n=src.attributes.normal,d=(F.thick||.04)*.7;
  for(let i=0;i<ip.count;i++)ip.setXYZ(i,ip.getX(i)-n.getX(i)*d,ip.getY(i)-n.getY(i)*d,ip.getZ(i)-n.getZ(i)*d);
- const f=put(inner,mats.flesh);f.position.copy(pos);flesh.push(f);
+ let soft=inner;
+ if(!low&&!F.grape){SEG=[128,90];soft=F.shape();SEG=[60,42];const q=soft.attributes.position,m=soft.attributes.normal;
+  for(let i=0;i<q.count;i++)q.setXYZ(i,q.getX(i)-m.getX(i)*d,q.getY(i)-m.getY(i)*d,q.getZ(i)-m.getZ(i)*d);inner.dispose()}
+ const f=put(soft,mats.flesh);f.position.copy(pos);flesh.push(f);
  const g=src.toNonIndexed(),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,th=F.thick||.04;
  const seeds=Array.from({length:count},()=>V().fromBufferAttribute(P,Math.random()*P.count|0)),groups=seeds.map(()=>[]);
  for(let i=0;i<P.count;i+=3){
@@ -3974,7 +4004,7 @@ function load(i,automatic=false){
  R.shadowMap.needsUpdate=true;prev=0;idleFrames=0;
  if(!automatic)hideNotice();
  cancelCue(automatic);stopHold();stopCrunch();
- batches=[];
+ batches=[];grab.pull.set(0,0,0);grab.vel.set(0,0,0);
  world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&mats&&!Object.values(mats).includes(o.material)){if(o.material.map)o.material.map.dispose();o.material.dispose()}});world.clear();world.scale.setScalar(1);world.position.set(0,0,0);
  const oldMats=mats;
  idx=i;F=FRUITS[i];pieces=[];flesh=[];loose=[];splats=[];hits=0;burst=false;squish=1;vel=0;need=19;lastHit=null;tempo=0;
@@ -3985,8 +4015,9 @@ function load(i,automatic=false){
   flesh:matte(0xffffff,.34,{map:tex(F.flesh,INSIDE[F.id]),envMapIntensity:.45}),
   juice:matte(F.juice,.25,{transparent:true,opacity:.92})};
  // 掉下来的碎片用不变形的材质
+ mats.flesh.bumpMap=mats.flesh.map;mats.flesh.bumpScale=F.id==='melon'?5:2.5;
  mats.skinFree=mats.skin.clone();mats.skin.side=THREE.FrontSide;mats.rimFree=mats.rim.clone();mats.fleshFree=mats.flesh.clone();
- [mats.skin,mats.rim].forEach(m=>dentable(m));dentable(mats.flesh,1.65);
+ [mats.skin,mats.rim].forEach(m=>dentable(m));dentable(mats.flesh,1.15);
  marks.length=0;press.uPush.value=0;
  let h=0;
  if(!floor.visible&&!F.rasp){
@@ -4016,7 +4047,7 @@ function load(i,automatic=false){
  const leafMat=matte(0x63ac3e,.45,{side:THREE.DoubleSide});
  if(F.leaf){const l=deco(leafGeo(),matte(0xffffff,.42,{map:leafTex(),side:THREE.DoubleSide}),.04,h+.17,0);l.rotation.set(.45,-.15,.12)}
  if(F.calyx&&F.id==='berry'){
-  [.05,.55,.1,.02,.75,.12,.3,0,.45,.08,.2].forEach((lift,k)=>{const l=deco(leafGeo(),leafMat,0,h-.08,0);l.scale.set(rnd(.76,1.05),1,rnd(.45,.62));l.rotation.set(0,k/11*TAU+rnd(-.2,.2),lift,'YXZ')});
+  [.05,.55,.1,.02,.75,.12,.3,0,.45,.08,.2].forEach((lift,k)=>{const l=deco(leafGeo(),leafMat,0,h-.14,0);l.scale.set(rnd(.76,1.05),1,rnd(.45,.62));l.rotation.set(0,k/11*TAU+rnd(-.2,.2),lift,'YXZ')});
   deco(new THREE.CylinderGeometry(.07,.09,.2,10),matte(0x8aa83a,.8),0,h-.05,0);
  }else if(F.calyx)for(let k=0;k<9;k++){const a=k/9*TAU,l=deco(leafGeo(),leafMat,0,h-.02,0);l.scale.set(rnd(.5,.68),1,.45);l.rotation.set(0,a,rnd(.02,.32),'YXZ')}
  if(F.crown)for(let k=0;k<7;k++){const a=k/7*TAU,c=deco(new THREE.ConeGeometry(.085,.22,4),matte(0x48598a,.7),Math.cos(a)*.2,h*.98,Math.sin(a)*.2);c.rotation.set(Math.sin(a)*.65,0,-Math.cos(a)*.65)}
@@ -4349,17 +4380,19 @@ function cast(e){ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray
  touchProxy.matrixWorld.copy(flesh[0].matrixWorld);
  if(F.rasp)touchProxy.matrixWorld.scale(target.set(1.26,1.26,1.26));
  return (ray.intersectObjects(flesh,false)[0]||ray.intersectObject(touchProxy,false)[0]||ray.intersectObjects(pieces,false)[0])?.point}
-function stopHold(){pendingMove=null;stopSound();if(held&&marks[0])marks[0].to*=.55;held=null;clearInterval(holdTimer)}
+function stopHold(){pendingMove=null;grab.from=null;stopSound();if(held&&marks[0])marks[0].to*=.3;held=null;clearInterval(holdTimer)}
 let mark=null;
 function newMark(p){
  const k=SIZE[F.id],max=Math.min(.34,k*.39),first=max*rnd(.65,.85);
- mark={at:p.clone(),d:0,to:first,max,r:Math.min(rnd(.18,.23),k*.32),a:rnd(-.8,.8)};marks.unshift(mark);marks.length=Math.min(marks.length,8);
+ mark={at:p.clone(),d:0,to:first,max,r:Math.min(rnd(.18,.23),k*.32),a:rnd(-.8,.8)};marks.unshift(mark);marks.length=Math.min(marks.length,4);
 }
-function startHold(p){if(!unlockVisible)hideNotice();stopHold();held=p;newMark(p);vel-=.03;press.uDir.value.copy(p).applyMatrix4(cam.matrixWorldInverse).sub(target.set(0,FY+SIZE[F.id]*.95,0).applyMatrix4(cam.matrixWorldInverse)).normalize();crack(p);if(!burst)startSound();if(!burst)holdTimer=setInterval(()=>crack(held.clone().add(V(rnd(-.3,.3),rnd(-.25,.25),rnd(-.15,.15)))),380)}
+function startHold(p){if(!unlockVisible)hideNotice();stopHold();held=p;grab.at.copy(p);grab.from=p.clone();newMark(p);vel-=.03;press.uDir.value.copy(p).applyMatrix4(cam.matrixWorldInverse).sub(target.set(0,FY+SIZE[F.id]*.95,0).applyMatrix4(cam.matrixWorldInverse)).normalize();crack(p);if(!burst)startSound();if(!burst)holdTimer=setInterval(()=>crack(marks[0].at.clone().add(V(rnd(-.3,.3),rnd(-.25,.25),rnd(-.15,.15)))),380)}
 canvas.addEventListener('pointerdown',e=>{if(e.button>0)return;if(burst)return;initAudio();const p=cast(e);if(!p||burst)return;if(canvas.setPointerCapture)try{canvas.setPointerCapture(e.pointerId)}catch(err){}startHold(p)});
 let pendingMove=null;
 canvas.addEventListener('pointermove',e=>{if(held)pendingMove=e});
-function applyMove(){if(held&&pendingMove){const p=cast(pendingMove);pendingMove=null;if(p){held=p;if(p.distanceTo(marks[0].at)>.2){marks[0].to*=.45;newMark(p)}else marks[0].at.copy(p)}}}
+function applyMove(){if(held&&pendingMove){const p=cast(pendingMove),e=pendingMove;pendingMove=null;const q=p||dragPoint(e);held=q;if(!soft()&&p){if(p.distanceTo(marks[0].at)>.25){marks[0].to*=.3;newMark(p);grab.at.copy(p);grab.from=p.clone()}else marks[0].at.copy(p)}}}
+// 手指拖出果子外面时，仍按原来的深度跟着走
+function dragPoint(e){ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ndc,cam);return ray.ray.at(cam.position.distanceTo(grab.at),V())}
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>canvas.addEventListener(t,stopHold));
 addEventListener('blur',stopHold);addEventListener('contextmenu',e=>e.preventDefault());
 
